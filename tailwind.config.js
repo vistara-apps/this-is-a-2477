@@ -32,8 +32,8 @@ export default {
         'modal': '0 8px 24px hsla(210, 10%, 10%, 0.12)',
       },
       animation: {
-        'fade-in': 'fadeIn 0.25s cubic-bezier(0.22,1,0.36,1)',
-        'slide-up': 'slideUp 0.4s cubic-bezier(0.22,1,0.36,1)',
+        'fade-in': 'fadeIn 250ms cubic-bezier(0.22,1,0.36,1)',
+        'slide-up': 'slideUp 400ms cubic-bezier(0.22,1,0.36,1)',
       },
       keyframes: {
         fadeIn: {
@@ -43,8 +43,8 @@ export default {
         slideUp: {
           '0%': { transform: 'translateY(20px)', opacity: '0' },
           '100%': { transform: 'translateY(0)', opacity: '1' },
-        }
-      }
+        },
+      },
     },
   },
   plugins: [],

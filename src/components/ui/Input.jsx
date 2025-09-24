@@ -1,34 +1,21 @@
 import React from 'react';
 
 const Input = ({ 
-  type = 'text', 
-  placeholder, 
-  value, 
-  onChange, 
+  type = 'text',
+  placeholder,
+  value,
+  onChange,
+  disabled = false,
   className = '',
-  icon,
   ...props 
 }) => {
-  const baseClasses = 'w-full px-4 py-3 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent';
-  const classes = `${baseClasses} ${className}`;
+  const baseClasses = 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200';
+  
+  const disabledClasses = disabled 
+    ? 'bg-gray-100 cursor-not-allowed opacity-50' 
+    : 'bg-white hover:border-gray-400';
 
-  if (icon) {
-    return (
-      <div className="relative">
-        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-          {icon}
-        </div>
-        <input
-          type={type}
-          placeholder={placeholder}
-          value={value}
-          onChange={onChange}
-          className={`${classes} pl-10`}
-          {...props}
-        />
-      </div>
-    );
-  }
+  const classes = `${baseClasses} ${disabledClasses} ${className}`;
 
   return (
     <input
@@ -36,6 +23,7 @@ const Input = ({
       placeholder={placeholder}
       value={value}
       onChange={onChange}
+      disabled={disabled}
       className={classes}
       {...props}
     />

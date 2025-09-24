@@ -1,44 +1,56 @@
 import React, { useState } from 'react';
-import { ConnectButton } from '@rainbow-me/rainbowkit';
+import { AppProvider } from './context/AppContext';
 import AppShell from './components/AppShell';
-import OnboardingFlow from './components/OnboardingFlow';
+import WalletOnboarding from './components/WalletOnboarding';
 import Dashboard from './components/Dashboard';
-import BuyStablecoins from './components/BuyStablecoins';
-import SendStablecoins from './components/SendStablecoins';
+import BuyFlow from './components/BuyFlow';
+import SendFlow from './components/SendFlow';
 import TransactionHistory from './components/TransactionHistory';
-import { useAccount } from 'wagmi';
+import { useWalletClient } from 'wagmi';
 
 function App() {
   const [currentView, setCurrentView] = useState('onboarding');
   const [user, setUser] = useState(null);
-  const { isConnected } = useAccount();
+  const { data: walletClient } = useWalletClient();
 
-  const handleOnboardingComplete = (userData) => {
-    setUser(userData);
-    setCurrentView('dashboard');
-  };
-
-  const renderContent = () => {
-    if (!isConnected || !user) {
-      return <OnboardingFlow onComplete={handleOnboardingComplete} />;
+  // Check if user is connected
+  React.useEffect(() => {
+    if (walletClient?.account) {
+      setUser({
+        userId: walletClient.account.address,
+        walletAddress: walletClient.account.address,
+        fiatCurrencyPreference: 'USD',
+        createdAt: new Date().toISOString()
+      });
+      setCurrentView('dashboard');
+    } else {
+      setCurrentView('onboarding');
     }
+  }, [walletClient]);
 
+  const renderCurrentView = () => {
     switch (currentView) {
+      case 'onboarding':
+        return <WalletOnboarding onSuccess={() => setCurrentView('dashboard')} />;
+      case 'dashboard':
+        return <Dashboard onNavigate={setCurrentView} user={user} />;
       case 'buy':
-        return <BuyStablecoins user={user} onBack={() => setCurrentView('dashboard')} />;
+        return <BuyFlow onBack={() => setCurrentView('dashboard')} user={user} />;
       case 'send':
-        return <SendStablecoins user={user} onBack={() => setCurrentView('dashboard')} />;
+        return <SendFlow onBack={() => setCurrentView('dashboard')} user={user} />;
       case 'history':
-        return <TransactionHistory user={user} onBack={() => setCurrentView('dashboard')} />;
+        return <TransactionHistory onBack={() => setCurrentView('dashboard')} user={user} />;
       default:
-        return <Dashboard user={user} onNavigate={setCurrentView} />;
+        return <Dashboard onNavigate={setCurrentView} user={user} />;
     }
   };
 
   return (
-    <AppShell>
-      {renderContent()}
-    </AppShell>
+    <AppProvider>
+      <AppShell currentView={currentView} onNavigate={setCurrentView} user={user}>
+        {renderCurrentView()}
+      </AppShell>
+    </AppProvider>
   );
 }
 
